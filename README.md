@@ -147,3 +147,7 @@ The notebook [`notebooks/mental_health_minors.ipynb`](notebooks/mental_health_mi
 ├── run_experiments.py        # Full pipeline
 └── requirements.txt
 ```
+
+## 7. License
+
+The code is released under the [MIT License](LICENSE). The ESdE 2023 microdata are not part of this repository and remain subject to the terms of use of the Spanish Ministry of Health and INE.
