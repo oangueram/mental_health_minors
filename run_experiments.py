@@ -17,7 +17,6 @@ import json
 import os
 
 import matplotlib
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -258,4 +257,5 @@ def main():
 
 
 if __name__ == "__main__":
+    matplotlib.use("Agg")  # no GUI needed when run as a script
     main()
