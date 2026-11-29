@@ -62,6 +62,17 @@ def search_space(name, trial):
     raise ValueError(name)
 
 
+# Configuració per defecte de src/models.py, provada com a primer intent perquè
+# l'afinament mai acabi amb un resultat pitjor que el punt de partida.
+DEFAULT_TRIALS = {
+    "lightgbm": dict(n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=30,
+                     subsample=0.8, colsample_bytree=0.7),
+    "xgboost": dict(n_estimators=300, learning_rate=0.03, max_depth=4, min_child_weight=3.0,
+                    subsample=0.8, colsample_bytree=0.7),
+    "random_forest": dict(n_estimators=500, max_depth=10, min_samples_leaf=4, max_features=0.084),
+}
+
+
 def build(name, params, scale_pos):
     if name == "lightgbm":
         return build_lightgbm(params, SEED)
@@ -101,6 +112,7 @@ def main():
         print(f"\n=== Tuning {name} ({args.trials} trials, 5-fold CV PR-AUC on train only) ===")
         study = optuna.create_study(direction="maximize",
                                     sampler=optuna.samplers.TPESampler(seed=SEED))
+        study.enqueue_trial(DEFAULT_TRIALS[name], skip_if_exists=True)
         study.optimize(lambda t: cv_pr_auc(build(name, search_space(name, t), scale_pos),
                                            X_train, y_train, folds),
                        n_trials=args.trials, show_progress_bar=False)
