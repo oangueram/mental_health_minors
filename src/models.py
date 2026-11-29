@@ -1,12 +1,12 @@
 """
-Definició de models i pipelines.
+Model and pipeline definitions.
 
-- Tota la imputació i codificació es fa dins de cada pipeline, de manera que només
-  s'ajusta amb les dades d'entrenament de cada plec.
-- Els hiperparàmetres afinats es llegeixen de reports/best_params.json, que genera tune.py
-  (Optuna amb validació creuada només sobre el train). Si el fitxer no existeix, s'usen
-  valors per defecte raonables i el nom del model ho indica.
-- LightGBM i XGBoost són opcionals: si no estan instal·lats, el pipeline continua sense ells.
+- All imputation and encoding happen inside each pipeline, so they are fitted on the
+  training data of each fold only.
+- Tuned hyperparameters are read from reports/best_params.json, written by tune.py
+  (Optuna with train-only cross-validation). If the file does not exist, sensible
+  defaults are used and the model name says so.
+- LightGBM and XGBoost are optional: if they are not installed, the pipeline runs without them.
 """
 import json
 import os
@@ -30,10 +30,10 @@ try:
 except ImportError:  # pragma: no cover
     xgb = None
 
-# Variables nominals (sense ordre): es tracten com a categòriques
+# Nominal (unordered) variables: treated as categorical
 NOMINAL_CATEGORICAL_COLS = ["CCAA", "RP_1", "RP_2", "RP_3", "RP_4", "L7m", "A11", "A12"]
 
-# Model de referència: només variables demogràfiques
+# Baseline model: demographic variables only
 BASELINE_COLS = ["EDADm", "SEXOm", "CCAA"]
 
 DEFAULT_PARAMS_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -41,7 +41,7 @@ DEFAULT_PARAMS_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspa
 
 
 def _present(cols):
-    """Selector per a ColumnTransformer: només les columnes que existeixen al DataFrame."""
+    """ColumnTransformer selector: only the columns present in the DataFrame."""
     return lambda df: [c for c in cols if c in df.columns]
 
 
@@ -50,7 +50,7 @@ def _absent(cols):
 
 
 class CategoryCaster(BaseEstimator, TransformerMixin):
-    """Converteix les columnes nominals a 'category' amb les categories apreses al fit."""
+    """Cast nominal columns to 'category' using the categories learned in fit."""
 
     def __init__(self, cat_cols=None):
         self.cat_cols = cat_cols
@@ -69,8 +69,8 @@ class CategoryCaster(BaseEstimator, TransformerMixin):
 
 class CategoricalLGBMClassifier(ClassifierMixin, BaseEstimator):
     """
-    LightGBM amb particions categòriques natives. Els paràmetres de LightGBM es passen
-    com a diccionari (lgbm_params) perquè sklearn.clone() els conservi a la validació creuada.
+    LightGBM with native categorical splits. LightGBM parameters are passed as a dict
+    (lgbm_params) so that sklearn.clone() keeps them during cross-validation.
     """
 
     def __init__(self, cat_cols=None, lgbm_params=None):
@@ -95,7 +95,7 @@ class CategoricalLGBMClassifier(ClassifierMixin, BaseEstimator):
 
 
 class SoftVotingEnsemble(ClassifierMixin, BaseEstimator):
-    """Mitjana (ponderada) de probabilitats de diversos models. Pesos iguals per defecte."""
+    """(Weighted) average of the probabilities of several models. Equal weights by default."""
 
     def __init__(self, estimators=None, weights=None):
         self.estimators = estimators
@@ -117,7 +117,7 @@ class SoftVotingEnsemble(ClassifierMixin, BaseEstimator):
 
 
 def make_sklearn_preprocessor(scale=False, cat_cols=NOMINAL_CATEGORICAL_COLS):
-    """Imputació (mediana + indicador d'absència) i one-hot de les nominals, ajustat al train."""
+    """Imputation (median + missing indicator) and one-hot encoding of nominals, fitted on train."""
     num_steps = [("impute", SimpleImputer(strategy="median", add_indicator=True))]
     if scale:
         num_steps.append(("scale", StandardScaler()))
@@ -168,15 +168,15 @@ def build_random_forest(params=None, random_state=42):
 
 def get_models(random_state=42, scale_pos=7.3, params_path=DEFAULT_PARAMS_PATH):
     """
-    Retorna {nom: estimador}. Cap model està ajustat: tots s'entrenen dins de la
-    validació creuada i després amb el train complet.
+    Return {name: estimator}. No model is fitted here: all are trained inside
+    cross-validation and then on the full training set.
     """
     best = load_best_params(params_path)
     tag = lambda key: "tuned" if key in best else "default params"
 
     models = {}
 
-    # 0. Referència: regressió logística només amb edat, sexe i comunitat autònoma
+    # 0. Baseline: logistic regression with age, sex and region only
     models["Baseline: LogReg (age, sex, region)"] = Pipeline([
         ("prep", ColumnTransformer([
             ("cat", Pipeline([("impute", SimpleImputer(strategy="most_frequent")),
@@ -188,7 +188,7 @@ def get_models(random_state=42, scale_pos=7.3, params_path=DEFAULT_PARAMS_PATH):
         ("clf", LogisticRegression(class_weight="balanced", max_iter=1000)),
     ])
 
-    # 1. Regressió logística L2 amb totes les variables
+    # 1. L2 logistic regression with all features
     models["Logistic Regression (L2)"] = Pipeline([
         ("prep", make_sklearn_preprocessor(scale=True)),
         ("clf", LogisticRegression(class_weight="balanced", C=0.05, max_iter=5000)),
@@ -198,7 +198,7 @@ def get_models(random_state=42, scale_pos=7.3, params_path=DEFAULT_PARAMS_PATH):
     rf = build_random_forest(best.get("random_forest"), random_state)
     models[f"Random Forest ({tag('random_forest')})"] = rf
 
-    # 3. HistGradientBoosting (categòriques natives a partir del dtype)
+    # 3. HistGradientBoosting (native categoricals from dtype)
     models["HistGradientBoosting (default params)"] = Pipeline([
         ("cast", CategoryCaster(NOMINAL_CATEGORICAL_COLS)),
         ("clf", HistGradientBoostingClassifier(
@@ -221,7 +221,7 @@ def get_models(random_state=42, scale_pos=7.3, params_path=DEFAULT_PARAMS_PATH):
         models[f"XGBoost ({tag('xgboost')})"] = xgbm
         ensemble_members.insert(1, ("xgb", xgbm))
 
-    # 6. Ensemble de probabilitats amb pesos iguals (fixats a priori, no afinats amb el test)
+    # 6. Probability ensemble with equal weights (fixed in advance, not tuned on the test set)
     if len(ensemble_members) > 1:
         names = "+".join(n.upper() for n, _ in ensemble_members)
         models[f"Soft-voting ensemble ({names})"] = SoftVotingEnsemble(ensemble_members)

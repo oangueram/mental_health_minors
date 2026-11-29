@@ -1,12 +1,12 @@
 """
-Optimització bayesiana d'hiperparàmetres (Optuna).
+Bayesian hyperparameter optimisation (Optuna).
 
-Fa servir NOMÉS el conjunt d'entrenament (la mateixa partició que run_experiments.py) i
-maximitza el PR-AUC mitjà en validació creuada estratificada de 5 plecs. El test no es toca.
-Desa els millors paràmetres a reports/best_params.json, que després llegeix src/models.py.
+Uses ONLY the training set (the same split as run_experiments.py) and maximises the mean
+PR-AUC of stratified 5-fold cross-validation. The test set is never touched.
+Saves the best parameters to reports/best_params.json, which src/models.py then reads.
 
-Ús:
-    python tune.py                      # 100 intents per model
+Usage:
+    python tune.py                      # 100 trials per model
     python tune.py --trials 50 --models lightgbm random_forest
 """
 import argparse
@@ -62,8 +62,8 @@ def search_space(name, trial):
     raise ValueError(name)
 
 
-# Configuració per defecte de src/models.py, provada com a primer intent perquè
-# l'afinament mai acabi amb un resultat pitjor que el punt de partida.
+# Default configuration from src/models.py, evaluated as the first trial so that
+# tuning can never end up worse than the starting point.
 DEFAULT_TRIALS = {
     "lightgbm": dict(n_estimators=300, learning_rate=0.03, num_leaves=15, min_child_samples=30,
                      subsample=0.8, colsample_bytree=0.7),
@@ -98,7 +98,7 @@ def main():
 
     base_dir = os.path.dirname(os.path.abspath(__file__))
     X, y, _, _ = load_and_preprocess_data(os.path.join(base_dir, "data"))
-    X_train, _, y_train, _ = split_data(X, y, random_state=SEED)  # el test es descarta aquí
+    X_train, _, y_train, _ = split_data(X, y, random_state=SEED)  # the test set is discarded here
     X_train = X_train[select_features(X_train)]
     scale_pos = float((y_train == 0).sum() / (y_train == 1).sum())
     folds = list(StratifiedKFold(5, shuffle=True, random_state=SEED).split(X_train, y_train))

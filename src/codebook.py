@@ -1,10 +1,10 @@
 """
-Lectura dels dissenys de registre oficials de l'INE (dr_ESdE*_2023.xlsx).
+Reader for the official INE record designs (dr_ESdE*_2023.xlsx).
 
-Serveix per a dues coses:
-  1. Saber, variable per variable, quins codis són de no-resposta
-     ("No sabe", "No contesta", "No consta"), en lloc d'endevinar-ho amb heurístiques.
-  2. Tenir la descripció oficial de cada variable i els seus valors (per etiquetar gràfics).
+Used for two things:
+  1. Knowing, variable by variable, which codes mean non-response
+     ("No sabe", "No contesta", "No consta") instead of guessing with heuristics.
+  2. Getting the official description of each variable and its values (to label charts).
 """
 import os
 import re
@@ -19,7 +19,7 @@ MISSING_DESC_RE = re.compile(
 
 
 def _parse_design(path):
-    """Retorna (info_variables, taules_de_codis) d'un fitxer de disseny de registre."""
+    """Return (variable_info, code_tables) from a record-design file."""
     xls = pd.ExcelFile(path)
 
     design = pd.read_excel(path, sheet_name="Diseño", header=1, dtype=str)
@@ -42,7 +42,7 @@ def _parse_design(path):
         current = None
         for _, r in raw.iterrows():
             c0, c1, c2 = r[0], r[1], r[2]
-            # Capçalera d'una taula: nom del diccionari a la col. 0 i variables a la col. 2
+            # Table header: dictionary name in column 0 and variable list in column 2
             if isinstance(c0, str) and isinstance(c2, str) and "Variables" not in c2 and c0 != "Código":
                 current = c0.strip()
                 tables[current] = {}
@@ -56,14 +56,14 @@ def _parse_design(path):
 @lru_cache(maxsize=None)
 def load_codebook(data_dir):
     """
-    Retorna un diccionari {variable: {"description", "values", "missing_codes"}}
-    combinant el disseny del menor i el de la llar.
+    Return a dict {variable: {"description", "values", "missing_codes"}}
+    combining the child and household record designs.
     """
     codebook = {}
     for fname, source in [("dr_ESdEmenor_2023.xlsx", "menor"), ("dr_ESdEhogar_2023.xlsx", "hogar")]:
         path = os.path.join(data_dir, fname)
         if not os.path.exists(path):
-            raise FileNotFoundError(f"No s'ha trobat el disseny de registre {path}")
+            raise FileNotFoundError(f"Record design not found: {path}")
         variables, tables = _parse_design(path)
         for var, info in variables.items():
             values = tables.get(info["dictionary"], {})
@@ -78,7 +78,7 @@ def load_codebook(data_dir):
                     missing.add(num)
                 else:
                     labels[num] = desc
-            # Si la variable ja existeix (p. ex. CCAA a tots dos fitxers) es queda la del menor
+            # If a variable exists in both files (e.g. CCAA), the child-file entry is kept
             codebook.setdefault(var, {
                 "source": source,
                 "description": info["description"],
@@ -90,5 +90,5 @@ def load_codebook(data_dir):
 
 
 def is_yes_no(entry):
-    """Variables Sí(1)/No(2) dels diccionaris TSINO / TSINOC."""
+    """Yes(1)/No(2) variables from the TSINO / TSINOC dictionaries."""
     return entry["dictionary"] in {"TSINO", "TSINOC"}

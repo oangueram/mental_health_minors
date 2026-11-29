@@ -1,16 +1,16 @@
 """
-Etiquetes en anglès de les variables, traduïdes del disseny de registre oficial de l'INE
-(dr_ESdEmenor_2023.xlsx i dr_ESdEhogar_2023.xlsx).
+English feature labels, translated from the official INE record designs
+(dr_ESdEmenor_2023.xlsx and dr_ESdEhogar_2023.xlsx).
 
-Les etiquetes són NEUTRES: descriuen què mesura la variable i com està codificada, no si és
-un factor de risc o protector. La direcció de l'associació la calcula el pipeline a partir
-dels valors SHAP.
+Labels are NEUTRAL: they describe what a variable measures and how it is coded, not whether
+it is a risk or protective factor. The direction of the association is computed by the
+pipeline from SHAP values.
 
-Convencions de codificació després de data_loader.clean_survey_codes():
-  - Preguntes Sí/No: 1 = Sí, 0 = No.
-  - Necessitat no coberta (I1m, I2m, I3_*): 1 = Sí, 0 = No / no ho ha necessitat.
-  - Problemes de l'habitatge (C22_*): 0 = Gens, 1 = Una mica, 2 = Molt.
-Si una variable no és aquí, get_label() torna la descripció oficial en castellà.
+Coding conventions after data_loader.clean_survey_codes():
+  - Yes/No questions: 1 = Yes, 0 = No.
+  - Unmet need (I1m, I2m, I3_*): 1 = Yes, 0 = No / did not need it.
+  - Housing problems (C22_*): 0 = None, 1 = Some, 2 = A lot.
+If a variable is not listed here, get_label() returns the official Spanish description.
 """
 
 FEATURE_LABELS_EN = {
@@ -175,7 +175,7 @@ FEATURE_LABELS_EN = {
 
 
 def get_label(code, codebook=None):
-    """Etiqueta en anglès si existeix; si no, la descripció oficial en castellà; si no, el codi."""
+    """English label if available; otherwise the official Spanish description; otherwise the code."""
     if code in FEATURE_LABELS_EN:
         return FEATURE_LABELS_EN[code]
     if codebook and code in codebook:

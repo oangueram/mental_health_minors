@@ -1,11 +1,11 @@
 """
-Mòdul de càrrega i preparació de dades de l'ESdE 2023.
+Data loading and preparation for the ESdE 2023 microdata.
 
-- Calcula el Total Difficulties Score (SDQ) i l'etiqueta binària.
-- Neteja els codis de no-resposta variable per variable segons el disseny de registre oficial.
-- Elimina variables que filtren informació de l'objectiu (data leakage).
-- Construeix variables derivades sense imputar res (la imputació es fa dins dels pipelines,
-  ajustada només amb el conjunt d'entrenament).
+- Computes the SDQ Total Difficulties Score and the binary target.
+- Cleans non-response codes variable by variable using the official record design.
+- Removes variables that leak information about the target.
+- Builds engineered features without imputing anything (imputation happens inside the
+  model pipelines, fitted on training data only).
 """
 import os
 
@@ -17,42 +17,42 @@ from src.codebook import load_codebook, is_yes_no
 
 SDQ_COLS = ["MSALMENT1", "MSALMENT2", "MSALMENT3", "MSALMENT4"]
 
-# Variables que contenen (o són conseqüència directa de) l'objectiu
+# Variables that contain (or are a direct consequence of) the target
 LEAKAGE_COLUMNS = [
-    # Objectiu i escales derivades del mateix qüestionari SDQ / qualitat de vida
+    # Target and scales derived from the same SDQ questionnaire / quality of life
     "SDQ_TDS", "TARGET_RISK", *SDQ_COLS, "MSALMENT5", "MCALVIDA",
-    # Diagnòstics previs de salut mental
-    "B2_6am", "B2_6bm", "B2_6cm",   # Trastorns de conducta / hiperactivitat
-    "B2_7am", "B2_7bm", "B2_7cm",   # Trastorns mentals (depressió, ansietat...)
-    "B2_9am", "B2_9bm", "B2_9cm",   # Trastorns de l'espectre autista (TEA)
-    # Limitació per problemes de salut crònics i tipus de problema (B4m = 2 "Mental", 3 "Ambos")
+    # Prior mental-health diagnoses
+    "B2_6am", "B2_6bm", "B2_6cm",   # Conduct / hyperactivity disorders
+    "B2_7am", "B2_7bm", "B2_7cm",   # Mental disorders (depression, anxiety...)
+    "B2_9am", "B2_9bm", "B2_9cm",   # Autism spectrum disorders
+    # Limitation due to chronic conditions and type of condition (B4m = 2 "Mental", 3 "Both")
     "B3m", "B4m",
-    # Psicofàrmacs i medicaments no especificats (aquí hi cauria la medicació per al TDAH)
+    # Psychotropics and unspecified medicines (ADHD medication would be recorded here)
     "H2_7am", "H2_7bm", "H2_15am", "H2_15bm",
-    # Ús directe de serveis de salut mental
+    # Direct use of mental-health services
     "F8_2m", "I4_4m",
 ]
 
-# Identificadors, pesos, variables de flux de l'entrevista i ocupacions (codis d'alta cardinalitat)
+# Identifiers, weights, interview-flow variables and occupations (high-cardinality codes)
 ADMIN_COLUMNS = [
     "IDENTHOGAR", "FACTORMENOR", "FACTORHOGAR", "NORDENm", "NORDEN", "NORDEN_Pref", "NORINF",
     "Informante_1a", "A9", "A7_2a", "A7_2m", "A8", "A5_otra",
     "B13", "B14", "B15_2", "B16_2", "B17", "B18", "B19a_2", "B19b_2", "B20a_2", "B20b_2",
     "B21a", "B21b",
-    # Indicadors "No contesta" de preguntes de resposta múltiple
+    # "No answer" flags of multiple-choice questions
     "A4_3m", "C3_7m", "G10_8m", "L8_9m", "M2_4m", "D23_10", "D23_11",
-    # Hores de pantalla en brut: només s'informen si K3m/K4m = 3 (se substitueixen per SCREEN_H_*)
+    # Raw screen hours: only recorded if K3m/K4m = 3 (replaced by SCREEN_H_*)
     "K3bm", "K4bm",
 ]
 
-# Freqüència setmanal aproximada per al diccionari T9L (6 categories + 9 = No contesta)
+# Approximate times per week for the T9L dictionary (6 categories + 9 = no answer)
 FOOD_FREQ_PER_WEEK = {1: 7.0, 2: 5.0, 3: 3.0, 4: 1.5, 5: 0.5, 6: 0.0}
-FOOD_HEALTHY = ["L9_1m", "L9_7m", "L9_4m", "L9_8m"]        # fruita, verdura, peix, llegums
-FOOD_UNHEALTHY = ["L9_11m", "L9_12m", "L9_13m", "L9_14m"]  # dolços, refrescos, menjar ràpid, snacks
+FOOD_HEALTHY = ["L9_1m", "L9_7m", "L9_4m", "L9_8m"]        # fruit, vegetables, fish, legumes
+FOOD_UNHEALTHY = ["L9_11m", "L9_12m", "L9_13m", "L9_14m"]  # sweets, soft drinks, fast food, salty snacks
 
 
 def clean_survey_codes(df, codebook):
-    """Substitueix per NaN els codis de no-resposta de cada variable i recodifica Sí/No a 1/0."""
+    """Replace each variable's non-response codes with NaN and recode Yes/No to 1/0."""
     df = df.copy()
     for col in df.columns:
         entry = codebook.get(col)
@@ -64,16 +64,16 @@ def clean_survey_codes(df, codebook):
         if is_yes_no(entry):
             df[col] = pd.to_numeric(df[col], errors="coerce").map({1: 1.0, 2: 0.0})
         elif entry["dictionary"] in {"T1I", "T3I"}:
-            # Necessitat no coberta: 1 = Sí; 2 = No i 3 = "No l'he necessitat" passen a 0
+            # Unmet need: 1 = Yes; 2 = No and 3 = "Did not need it" become 0
             df[col] = pd.to_numeric(df[col], errors="coerce").map({1: 1.0, 2: 0.0, 3: 0.0})
         elif entry["dictionary"] == "TVIV":
-            # Problemes de l'habitatge: 1 Mucho / 2 Algo / 3 Nada -> 2 / 1 / 0 (més alt = pitjor)
+            # Housing problems: 1 A lot / 2 Some / 3 None -> 2 / 1 / 0 (higher = worse)
             df[col] = pd.to_numeric(df[col], errors="coerce").map({1: 2.0, 2: 1.0, 3: 0.0})
     return df
 
 
 def _screen_hours(category, hours):
-    """K3m/K4m: 1 = nada o casi nada, 2 = menos de una hora, 3 = una hora o más (hores a K3bm/K4bm)."""
+    """K3m/K4m: 1 = none or almost none, 2 = less than one hour, 3 = one hour or more (hours in K3bm/K4bm)."""
     out = pd.Series(np.nan, index=category.index)
     out[category == 1] = 0.0
     out[category == 2] = 0.5
@@ -82,7 +82,7 @@ def _screen_hours(category, hours):
 
 
 def add_engineered_features(X):
-    """Variables derivades calculades fila a fila (no aprenen res de les dades: no hi ha fuga)."""
+    """Row-wise engineered features (they learn nothing from the data, so they cannot leak)."""
     X = X.copy()
 
     if {"K3m", "K3bm", "K4m", "K4bm"}.issubset(X.columns):
@@ -93,8 +93,8 @@ def add_engineered_features(X):
             X["RATIO_SCREEN_SLEEP"] = X["SCREEN_H_AVG"] / X["K1m"]
 
     if {"EDADm", "K1m"}.issubset(X.columns):
-        # Punt mig de les recomanacions de son per edat (AASM / AEP): 3-5 anys 10-13 h,
-        # 6-12 anys 9-12 h, 13-18 anys 8-10 h
+        # Midpoint of age-specific sleep recommendations (AASM / AEP): ages 3-5 10-13 h,
+        # ages 6-12 9-12 h, ages 13-18 8-10 h
         rec = np.where(X["EDADm"] <= 5, 11.5, np.where(X["EDADm"] <= 12, 10.5, 9.0))
         X["SLEEP_DEFICIT"] = rec - X["K1m"]
 
@@ -113,32 +113,32 @@ def add_engineered_features(X):
 
 def load_and_preprocess_data(data_dir="data", risk_threshold=14, min_age=4, max_age=14):
     """
-    Carrega ESdEmenor i ESdEhogar, calcula l'SDQ TDS i retorna
-    X (sense imputar), y, la puntuació TDS i el pes mostral (FACTORMENOR).
+    Load ESdEmenor and ESdEhogar, compute the SDQ TDS and return
+    X (not imputed), y, the TDS score and the survey weight (FACTORMENOR).
     """
     file_minors = os.path.join(data_dir, "ESdEmenor_2023.tab")
     file_hogar = os.path.join(data_dir, "ESdEhogar_2023.tab")
     if not os.path.exists(file_minors) or not os.path.exists(file_hogar):
         raise FileNotFoundError(
-            f"No s'han trobat els microdades a {data_dir}. Descarrega-les de l'INE (vegeu el README)."
+            f"Microdata not found in {data_dir}. Download them from INE (see the README)."
         )
 
     codebook = load_codebook(os.path.abspath(data_dir))
     df_minors = clean_survey_codes(pd.read_csv(file_minors, sep="\t"), codebook)
     df_hogar = clean_survey_codes(pd.read_csv(file_hogar, sep="\t"), codebook)
 
-    # 1. Persona de referència de la llar (una fila per llar)
+    # 1. Household reference person (one row per household)
     df_hogar_pr = df_hogar[df_hogar["A9"] == 1].copy()
 
-    # 2. Franja d'edat on s'administra l'SDQ i qüestionari complet
+    # 2. Age range where the SDQ is administered, complete questionnaire only
     df_minors = df_minors[df_minors["EDADm"].between(min_age, max_age)].copy()
     df_minors = df_minors[df_minors[SDQ_COLS].notna().all(axis=1)].copy()
 
-    # 3. Total Difficulties Score (0-40) i objectiu binari (limítrof + anormal)
+    # 3. Total Difficulties Score (0-40) and binary target (borderline + abnormal)
     df_minors["SDQ_TDS"] = df_minors[SDQ_COLS].sum(axis=1)
     df_minors["TARGET_RISK"] = (df_minors["SDQ_TDS"] >= risk_threshold).astype(int)
 
-    # 4. Fusió menor + llar
+    # 4. Merge child + household
     df = pd.merge(df_minors, df_hogar_pr, on="IDENTHOGAR", how="inner", suffixes=("", "_HOGAR"))
 
     y = df["TARGET_RISK"].copy()
@@ -150,13 +150,13 @@ def load_and_preprocess_data(data_dir="data", risk_threshold=14, min_age=4, max_
 
     X = add_engineered_features(df)
     X = X.drop(columns=drop, errors="ignore")
-    X = X.loc[:, X.notna().any()]  # columnes completament buides
+    X = X.loc[:, X.notna().any()]  # drop fully empty columns
 
     return X, y, tds, weights
 
 
 def split_data(X, y, weights=None, test_size=0.20, random_state=42):
-    """Divisió train/test única, compartida per run_experiments.py, tune.py i el quadern."""
+    """Single train/test split shared by run_experiments.py, tune.py and the notebook."""
     idx_train, idx_test = train_test_split(
         X.index, test_size=test_size, random_state=random_state, stratify=y
     )
@@ -167,11 +167,11 @@ def split_data(X, y, weights=None, test_size=0.20, random_state=42):
 
 
 def select_features(X_train, max_missing_pct=0.50):
-    """Columnes amb <= max_missing_pct de valors absents, calculat NOMÉS amb el train."""
+    """Columns with <= max_missing_pct missing values, computed on the training set ONLY."""
     missing = X_train.isna().mean()
     return missing[missing <= max_missing_pct].index.tolist()
 
 
 def weighted_prevalence(y, weights):
-    """Prevalença ponderada amb el factor d'elevació de l'enquesta."""
+    """Prevalence weighted with the survey expansion factor."""
     return float(np.average(y, weights=weights))

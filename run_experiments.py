@@ -1,17 +1,17 @@
 """
-Pipeline complet: SDQ (salut mental infantil) a partir de l'ESdE 2023.
+Full pipeline: child mental-health risk (SDQ) from the ESdE 2023.
 
-Ordre de les decisions (cap pas mira el test fins al punt 5):
-  1. Càrrega i neteja (codis de no-resposta segons el disseny de registre).
-  2. Partició estratificada train/test 80/20.
-  3. Selecció de columnes per percentatge d'absents, calculada només amb el train.
-  4. Validació creuada 5-fold al train: mètriques, prediccions OOF i llindars de decisió.
-     El model que s'explica amb SHAP es tria aquí, pel PR-AUC de CV.
-  5. Entrenament amb tot el train i avaluació única al test amb els llindars fixats.
-  6. Gràfics i informes a reports/.
+Order of decisions (no step looks at the test set until step 5):
+  1. Loading and cleaning (non-response codes from the record design).
+  2. Stratified 80/20 train/test split.
+  3. Column selection by percentage of missing values, computed on train only.
+  4. 5-fold cross-validation on train: metrics, OOF predictions and decision thresholds.
+     The model to explain is also chosen here, by CV PR-AUC.
+  5. Refit on the full training set and a single evaluation on the test set with the fixed thresholds.
+  6. Charts and reports in reports/.
 
-Hiperparàmetres: executa abans `python tune.py` (Optuna, només train) per generar
-reports/best_params.json. Sense aquest fitxer s'usen valors per defecte.
+Hyperparameters: run `python tune.py` first (Optuna, train only) to generate
+reports/best_params.json. Without that file, default values are used.
 """
 import json
 import os
@@ -115,10 +115,10 @@ def plot_curves(path, test_probs, y_test):
 
 def explain_model(name, model, X_test, y_test, reports_dir, codebook, top_n=20):
     """
-    Importància de variables del model triat per CV.
-    - Amb LightGBM + shap: valors SHAP exactes. La direcció és el signe de la correlació de
-      Spearman entre el valor de la variable i el seu valor SHAP (associació, no causalitat).
-    - Altrament: importància per permutació (caiguda de PR-AUC) sense direcció.
+    Feature importance of the model chosen by CV.
+    - With LightGBM + shap: exact SHAP values. The direction is the sign of the Spearman
+      correlation between the feature value and its SHAP value (association, not causation).
+    - Otherwise: permutation importance (drop in PR-AUC) without direction.
     """
     rows = []
     use_shap = shap is not None and isinstance(model, CategoricalLGBMClassifier)
@@ -126,7 +126,7 @@ def explain_model(name, model, X_test, y_test, reports_dir, codebook, top_n=20):
         try:
             rows = _shap_rows(name, model, X_test, reports_dir, codebook, top_n)
             method, xlabel = "shap", "Mean |SHAP value| (log-odds)"
-        except Exception as exc:  # p. ex. incompatibilitat de versions de shap/lightgbm
+        except Exception as exc:  # e.g. shap/lightgbm version incompatibility
             print(f"      SHAP failed ({exc!r}); falling back to permutation importance")
             use_shap, rows = False, []
     if not use_shap:
@@ -139,7 +139,7 @@ def explain_model(name, model, X_test, y_test, reports_dir, codebook, top_n=20):
 
 
 def _shap_rows(name, model, X_test, reports_dir, codebook, top_n):
-    """SHAP exactes de LightGBM; direcció = signe de Spearman(valor de la variable, SHAP)."""
+    """Exact LightGBM SHAP values; direction = sign of Spearman(feature value, SHAP)."""
     sv = shap.TreeExplainer(model.model_).shap_values(model.transform_for_model(X_test))
     sv = sv[1] if isinstance(sv, list) else sv
     rows = []
@@ -247,7 +247,7 @@ def main():
     print("[6/6] Charts...")
     plot_curves(os.path.join(reports_dir, "model_performance_curves.png"), test_probs, y_test)
 
-    # Model a explicar: el millor PR-AUC de CV entre els models individuals (no l'ensemble ni el baseline)
+    # Model to explain: best CV PR-AUC among individual models (excluding the ensemble and the baseline)
     candidates = cv_df.drop(index=[n for n in cv_df.index
                                    if n.startswith(("Baseline", "Soft-voting"))])
     explain_name = candidates["CV_PR_AUC_Mean"].idxmax()

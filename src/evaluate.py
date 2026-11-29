@@ -1,9 +1,9 @@
 """
-Avaluació de models.
+Model evaluation.
 
-Principi: el conjunt de test només s'utilitza una vegada, al final, amb decisions ja preses.
-Els llindars de decisió es trien amb prediccions out-of-fold (OOF) del train i s'apliquen
-tal qual al test.
+Principle: the test set is used only once, at the end, after all decisions have been made.
+Decision thresholds are chosen on out-of-fold (OOF) training predictions and applied
+unchanged to the test set.
 """
 import numpy as np
 import pandas as pd
@@ -16,9 +16,9 @@ from sklearn.model_selection import StratifiedKFold
 
 
 def choose_thresholds(y_true, y_prob, target_recall=0.75):
-    """Llindar que maximitza F1 i llindar més alt amb recall >= target_recall."""
+    """Threshold that maximises F1, and the highest threshold with recall >= target_recall."""
     precisions, recalls, thresholds = precision_recall_curve(y_true, y_prob)
-    # precision_recall_curve retorna un punt més que llindars; l'últim punt no en té
+    # precision_recall_curve returns one more point than thresholds; the last point has none
     precisions, recalls = precisions[:-1], recalls[:-1]
     f1 = 2 * precisions * recalls / np.clip(precisions + recalls, 1e-12, None)
     best_f1_th = float(thresholds[np.argmax(f1)])
@@ -29,10 +29,10 @@ def choose_thresholds(y_true, y_prob, target_recall=0.75):
 
 def cross_validate_oof(models, X_train, y_train, n_splits=5, random_state=42, target_recall=0.75):
     """
-    Validació creuada estratificada només amb el train. Retorna:
-      - taula amb ROC-AUC i PR-AUC per plec (mitjana i desviació),
-      - prediccions OOF de cada model,
-      - llindars triats amb les prediccions OOF.
+    Stratified cross-validation on the training set only. Returns:
+      - a table with per-fold ROC-AUC and PR-AUC (mean and std),
+      - each model's OOF predictions,
+      - thresholds chosen on the OOF predictions.
     """
     cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
     folds = list(cv.split(X_train, y_train))
@@ -71,7 +71,7 @@ def _threshold_metrics(y_true, y_prob, th):
 
 
 def bootstrap_ci(y_true, y_prob, metric, n_boot=2000, alpha=0.05, random_state=42):
-    """Interval de confiança percentil (bootstrap estratificat) d'una mètrica al test."""
+    """Percentile confidence interval (stratified bootstrap) of a test-set metric."""
     rng = np.random.default_rng(random_state)
     y_true, y_prob = np.asarray(y_true), np.asarray(y_prob)
     pos, neg = np.where(y_true == 1)[0], np.where(y_true == 0)[0]
@@ -85,8 +85,8 @@ def bootstrap_ci(y_true, y_prob, metric, n_boot=2000, alpha=0.05, random_state=4
 
 def evaluate_test_set(models, thresholds, X_train, y_train, X_test, y_test):
     """
-    Entrena cada model amb tot el train i l'avalua UNA vegada al test amb els llindars
-    fixats prèviament (OOF). Retorna les mètriques, les probabilitats i els models entrenats.
+    Fit each model on the full training set and evaluate it ONCE on the test set with the
+    thresholds fixed beforehand (OOF). Returns metrics, probabilities and fitted models.
     """
     results, test_probs, fitted = {}, {}, {}
     for name, model in models.items():
