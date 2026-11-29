@@ -1,0 +1,31 @@
+# Dades
+data/
+*.tab
+*.csv
+!reports/*.csv
+*.xlsx
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.env
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+
+# IDEs
+.vscode/
+.idea/
+
+# Reports temporals
+*.log
+
+# Còpia de seguretat de l'historial antic (no pujar)
+_git_backup_old/
