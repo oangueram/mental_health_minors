@@ -1,148 +1,149 @@
-# Predicció del risc de dificultats de salut mental en menors (SDQ, ESdE 2023)
+# Predicting Child Mental-Health Risk (SDQ) from the Spanish Health Survey 2023
 
-Model de classificació que estima la probabilitat que un menor de 4 a 14 anys puntuï en el rang de risc del qüestionari **SDQ** (*Strengths and Difficulties Questionnaire*). Fa servir variables d'estil de vida, salut física, ús de serveis sanitaris i entorn familiar de l'**Enquesta de Salut d'Espanya 2023** (Ministeri de Sanitat i INE).
+A classification model that estimates the probability that a child aged 4-14 scores in the at-risk range of the **Strengths and Difficulties Questionnaire (SDQ)**, using lifestyle, physical-health, healthcare-use and household variables from the **Spanish Health Survey 2023** (*Encuesta de Salud de España*, ESdE; Ministry of Health and INE).
 
-**Resultat principal:** amb les dades del test retingut, els models basats en arbres assoleixen un ROC-AUC d'entre **0.76 i 0.78**, amb intervals de confiança del 95% d'aproximadament [0.70, 0.83]. Un model de referència que només coneix l'edat, el sexe i la comunitat autònoma n'obté 0.65. Hi ha senyal predictiu real, però és moderat. Per detectar el 75-80% dels casos de risc cal marcar gairebé la meitat dels menors, i només 1 de cada 5 alertes correspon a un cas real. **No és una eina clínica.** És un exercici d'anàlisi sobre dades d'enquesta.
+**Main result:** on the held-out test set, tree-based models reach a ROC-AUC of **0.76-0.78** (95% CIs of roughly [0.70, 0.83]). A baseline that only knows age, sex and region reaches 0.65. The predictive signal is real but moderate. To catch 75-80% of at-risk children, the model has to flag 42-46% of all children, and only about 1 in 5 alerts is a true case. **This is not a clinical tool.** It is an analysis of survey data.
 
 ---
 
-## 1. Dades
+## 1. Data
 
 | | |
 |---|---|
-| Font | [Encuesta de Salud de España 2023](https://www.sanidad.gob.es/estadEstudios/estadisticas/encuestaSaludEspana/home.htm), microdades processades per l'INE |
-| Fitxers | `ESdEmenor_2023.tab` (qüestionari del menor), `ESdEhogar_2023.tab` (qüestionari de la llar) i els dissenys de registre `dr_ESdEmenor_2023.xlsx` i `dr_ESdEhogar_2023.xlsx` |
-| Mostra analitzada | 2.731 menors de 4 a 14 anys amb l'SDQ complet |
+| Source | [Encuesta de Salud de España 2023](https://www.sanidad.gob.es/estadEstudios/estadisticas/encuestaSaludEspana/home.htm), microdata processed by INE |
+| Files | `ESdEmenor_2023.tab` (child questionnaire), `ESdEhogar_2023.tab` (household questionnaire) and the record designs `dr_ESdEmenor_2023.xlsx` and `dr_ESdEhogar_2023.xlsx` |
+| Analysed sample | 2,731 children aged 4-14 with a complete SDQ |
 
-Les microdades **no s'inclouen al repositori**. Descarrega-les en format CSV/TAB de la pàgina de la ESdE 2023 del Ministeri de Sanitat i desa-les a `data/`. El Ministeri ha revisat els fitxers diverses vegades (IMC del menor l'1/09/2025, fitxer de llar el 16/10/2025 i el 16/04/2026), així que una altra versió pot donar xifres lleugerament diferents.
+The microdata are **not included in this repository**. Download them in CSV/TAB format from the ESdE 2023 page of the Spanish Ministry of Health and place them in `data/`. The ministry has revised the files several times (child BMI on 01/09/2025, household file on 16/10/2025 and 16/04/2026), so a different version may give slightly different figures.
 
-### Variable objectiu
+### Target variable
 
-L'SDQ el respon un adult informant (normalment el pare o la mare). El *Total Difficulties Score* (TDS, de 0 a 40) suma quatre subescales de 0 a 10:
-símptomes emocionals (`MSALMENT1`), problemes de conducta (`MSALMENT2`), hiperactivitat (`MSALMENT3`) i problemes amb els companys (`MSALMENT4`).
+The SDQ is answered by an adult informant, usually a parent. The *Total Difficulties Score* (TDS, 0-40) is the sum of four 0-10 subscales: emotional symptoms (`MSALMENT1`), conduct problems (`MSALMENT2`), hyperactivity/inattention (`MSALMENT3`) and peer problems (`MSALMENT4`).
 
-`y = 1` si TDS ≥ 14, que correspon al rang límit més l'anormal de la versió per a pares (Goodman). La prevalença és de l'**11,97%** sense ponderar i de l'**11,92%** ponderada amb el factor d'elevació `FACTORMENOR`.
+`y = 1` if TDS ≥ 14, which corresponds to the borderline plus abnormal bands of the parent-report SDQ (Goodman). Prevalence is **11.97%** unweighted and **11.92%** weighted with the survey expansion factor `FACTORMENOR`.
 
-L'SDQ només s'administra de 4 a 14 anys. A partir dels 15, els menors responen el qüestionari d'adults.
+The SDQ is only administered to children aged 4-14. From age 15, respondents answer the adult questionnaire. 189 children aged 4-14 (6.5%) are excluded because their SDQ is incomplete.
 
 ---
 
-## 2. Metodologia
+## 2. Methodology
 
-**Neteja de codis de no-resposta.** Es llegeixen dels dissenys de registre oficials (`src/codebook.py`), variable per variable: "No sabe", "No contesta" i "No consta". També es recodifiquen les escales per fer-les interpretables: Sí/No passa a 1/0, i els problemes de l'habitatge van de 0 (gens) a 2 (molt). Una versió anterior feia servir una heurística ("un 9 en una variable amb 10 valors o menys és un absent") que esborrava valors reals, com ara el codi 9 = *estudis universitaris* del nivell educatiu.
+**Non-response codes.** They are read per variable from the official record designs (`src/codebook.py`): "No sabe" (don't know), "No contesta" (no answer) and "No consta" (not recorded). Scales are also recoded for interpretability: yes/no becomes 1/0, and housing problems go from 0 (none) to 2 (a lot). An earlier version used a heuristic ("a 9 in a variable with 10 or fewer distinct values is missing") that erased real values, such as code 9 = *university degree* in the education variable.
 
-**Exclusió de variables que filtren l'objectiu.** S'eliminen:
-- les subescales SDQ, la conducta prosocial (`MSALMENT5`) i la qualitat de vida (`MCALVIDA`);
-- els diagnòstics previs de trastorn de conducta/hiperactivitat, de trastorn mental i de TEA (`B2_6*`, `B2_7*`, `B2_9*`);
-- la limitació per problemes crònics i el tipus de problema (`B3m`, i `B4m`, que inclou la categoria "Mental");
-- els tranquil·litzants i els "altres medicaments" (`H2_7*`, `H2_15*`, on cauria la medicació per al TDAH);
-- les visites a psicòleg o psiquiatre i la falta d'atenció de salut mental (`F8_2m`, `I4_4m`).
+**Removal of target-leaking variables.** The following are excluded:
+- the SDQ subscales, prosocial behaviour (`MSALMENT5`) and quality of life (`MCALVIDA`);
+- prior diagnoses of conduct/hyperactivity disorder, mental disorder and autism spectrum disorder (`B2_6*`, `B2_7*`, `B2_9*`);
+- limitation due to chronic conditions and the type of condition (`B3m`, and `B4m`, which includes the category "Mental");
+- tranquillisers and "other medicines" (`H2_7*`, `H2_15*`, where ADHD medication would be recorded);
+- psychologist/psychiatrist visits and unmet mental-health care (`F8_2m`, `I4_4m`).
 
-**Variables derivades,** calculades fila a fila sense imputar:
-- hores de pantalla setmanals i de cap de setmana. `K3bm` i `K4bm` només s'informen quan la resposta a `K3m`/`K4m` és "una hora o més"; si no, valen 0 o 0,5 h;
-- ràtio pantalles/son;
-- dèficit de son respecte de la recomanació per edat;
-- menors per adult a la llar;
-- índex de dieta poc saludable, a partir de les freqüències setmanals de 4 aliments "saludables" i 4 de "poc saludables".
+**Engineered features,** computed row by row without imputation:
+- weekday and weekend screen hours. `K3bm` and `K4bm` are only recorded when the answer to `K3m`/`K4m` is "one hour or more"; otherwise they are set to 0 or 0.5 h;
+- screen-to-sleep ratio;
+- sleep deficit relative to the age-specific recommendation;
+- minors per adult in the household;
+- an unhealthy-diet index, from the weekly frequencies of 4 "healthy" and 4 "unhealthy" food groups.
 
-**Protocol d'avaluació** (`run_experiments.py`). Cap decisió es pren mirant el test:
-1. Partició estratificada 80/20 (2.184 / 547 menors; 65 positius al test).
-2. Selecció de columnes amb ≤ 50% d'absents, calculada només amb el train (143 variables).
-3. Tota la imputació i codificació es fa dins dels pipelines (`src/models.py`), de manera que s'ajusta a cada plec.
-4. Validació creuada estratificada de 5 plecs al train. Amb les prediccions *out-of-fold* es fixen dos llindars: el que maximitza l'F1 i el de cribratge (recall ≥ 75%).
-5. Cada model s'entrena amb tot el train i s'avalua **una sola vegada** al test amb aquests llindars. Els intervals de confiança es calculen amb bootstrap estratificat (2.000 rèpliques).
+**Evaluation protocol** (`run_experiments.py`). No decision is made by looking at the test set:
+1. Stratified 80/20 split (2,184 / 547 children; 65 positives in test). Each child comes from a different household, so there is no household-level leakage between train and test.
+2. Columns with ≤ 50% missing values are kept, computed on the training set only (143 predictors).
+3. All imputation and encoding happen inside scikit-learn pipelines (`src/models.py`), so they are fitted on the training data of each fold.
+4. Stratified 5-fold cross-validation on the training set. The *out-of-fold* predictions are used to fix two decision thresholds: the one that maximises F1 and a screening threshold (recall ≥ 75%).
+5. Each model is refitted on the full training set and evaluated **once** on the test set with those thresholds. Confidence intervals come from a stratified bootstrap (2,000 resamples).
 
-**Hiperparàmetres.** `tune.py` fa una cerca bayesiana (Optuna, TPE) que maximitza el PR-AUC de validació creuada **només amb el train** i desa el resultat a `reports/best_params.json`. Sense aquest fitxer, els models es fan servir amb paràmetres per defecte i el nom ho indica.
+**Hyperparameters.** `tune.py` runs a Bayesian search (Optuna, TPE) that maximises cross-validated PR-AUC **on the training set only** and saves the result to `reports/best_params.json`. Each search starts from the default configuration, so tuning cannot end up worse than the starting point. Without that file, models use default parameters and their names say so.
 
 **Models:**
-- referència (regressió logística només amb edat, sexe i CCAA);
-- regressió logística L2;
+- baseline (logistic regression with age, sex and region only);
+- L2 logistic regression;
 - Random Forest;
 - HistGradientBoosting;
-- LightGBM, amb particions categòriques natives;
+- LightGBM, with native categorical splits;
 - XGBoost;
-- un *ensemble* de mitjana de probabilitats amb pesos iguals fixats a priori.
+- a soft-voting ensemble (average of probabilities, equal weights fixed in advance).
 
-El desbalanceig de classes es tracta amb `class_weight="balanced"` o `scale_pos_weight`.
+Class imbalance is handled with `class_weight="balanced"` or `scale_pos_weight`.
 
 ---
 
-## 3. Resultats
+## 3. Results
 
-Test retingut: 547 menors, 65 positius. Un classificador aleatori té un PR-AUC igual a la prevalença, 0,119. La taula completa, també amb els resultats de CV, es genera automàticament a [`reports/results.md`](reports/results.md).
+Held-out test set: 547 children, 65 positives. A random classifier has a PR-AUC equal to the prevalence, 0.119. The full table, including cross-validation results, is generated automatically in [`reports/results.md`](reports/results.md).
 
-| Model | ROC-AUC [IC 95%] | PR-AUC [IC 95%] | Cribratge: recall / precisió / % marcats |
+| Model | ROC-AUC [95% CI] | PR-AUC [95% CI] | Screening: recall / precision / % flagged |
 |---|---|---|---|
-| Referència: edat, sexe, CCAA | 0.653 [0.581, 0.719] | 0.203 [0.155, 0.282] | 0.75 / 0.15 / 59% |
-| Regressió logística L2 | 0.722 [0.648, 0.787] | 0.310 [0.230, 0.435] | 0.77 / 0.18 / 51% |
+| Baseline: age, sex, region | 0.653 [0.581, 0.719] | 0.203 [0.155, 0.282] | 0.75 / 0.15 / 59% |
+| Logistic regression (L2) | 0.722 [0.648, 0.787] | 0.310 [0.230, 0.435] | 0.77 / 0.18 / 51% |
 | Random Forest (Optuna) | 0.761 [0.691, 0.822] | 0.348 [0.259, 0.478] | 0.75 / 0.20 / 44% |
-| HistGradientBoosting (per defecte) | 0.771 [0.698, 0.834] | 0.411 [0.310, 0.528] | 0.80 / 0.21 / 45% |
+| HistGradientBoosting (defaults) | 0.771 [0.698, 0.834] | 0.411 [0.310, 0.528] | 0.80 / 0.21 / 45% |
 | LightGBM (Optuna) | 0.766 [0.696, 0.826] | 0.403 [0.298, 0.521] | 0.71 / 0.20 / 42% |
 | XGBoost (Optuna) | 0.777 [0.708, 0.835] | 0.364 [0.273, 0.486] | 0.82 / 0.21 / 46% |
 | Ensemble LGBM + XGB + RF | 0.772 [0.702, 0.832] | 0.390 [0.292, 0.522] | 0.74 / 0.20 / 45% |
 
-Hiperparàmetres afinats amb Optuna (100 intents per model, PR-AUC de CV només al train). La columna de cribratge fa servir el llindar fixat amb les prediccions OOF perquè el recall fos ≥ 75%; al test el recall obtingut varia entre 0.71 i 0.82.
+Hyperparameters were tuned with Optuna (100 trials per model, cross-validated PR-AUC on the training set only). The screening column uses the threshold fixed on out-of-fold predictions to reach recall ≥ 75%; the recall actually obtained on the test set ranges from 0.71 to 0.82.
 
-![Corbes ROC i PR](reports/model_performance_curves.png)
+![ROC and PR curves](reports/model_performance_curves.png)
 
-**Lectura:**
-- Les variables de l'enquesta aporten informació més enllà de la demografia: el ROC-AUC passa de 0.65 a 0.77.
-- Amb 65 positius al test, els intervals són amples i se solapen entre tots els models de tipus arbre. No es pot afirmar que un sigui millor que un altre.
-- L'afinament amb Optuna no millora de manera apreciable els paràmetres per defecte: HistGradientBoosting sense afinar queda al mateix nivell. El límit és la informació que contenen les dades, no la configuració del model.
-- L'ensemble té el millor PR-AUC de validació creuada (0.441), però al test no supera els models individuals.
-- El punt de cribratge (recall ≈ 0.78) obliga a marcar entre el 45% i el 50% dels menors, amb una precisió aproximada del 20%. Com a eina de cribratge poblacional, aquest cost és alt.
+**Takeaways:**
+- The survey variables add information beyond demographics: ROC-AUC rises from 0.65 to 0.77.
+- With 65 positives in the test set, the intervals are wide and overlap across all tree-based models. No model can be said to be better than another.
+- Optuna tuning does not noticeably improve on default parameters: the untuned HistGradientBoosting performs at the same level. The ceiling is the information in the data, not the model configuration.
+- The ensemble has the best cross-validated PR-AUC (0.441), but it does not beat the individual models on the test set.
+- At the screening threshold, the models flag 42-46% of all children with a precision of about 20%. As a population-screening tool, that cost is high.
 
-### Variables més associades amb la predicció
+### Features most associated with the prediction
 
-![Importància de variables](reports/feature_importance.png)
+![Feature importance](reports/feature_importance.png)
 
-Les que més pesen són:
-- la **salut general percebuda** pel progenitor;
-- l'**ús de serveis sanitaris**: el temps des de l'última visita a l'especialista i les visites al logopeda;
-- la **higiene i la salut dental**;
-- el **son**: hores i dèficit respecte de l'edat;
-- l'**activitat física** i alguns hàbits alimentaris.
+The most important features are:
+- the child's **general health as perceived** by the parent;
+- **healthcare use**: time since the last specialist visit and speech-therapist visits;
+- **dental hygiene and dental health**;
+- **sleep**: hours and deficit relative to age;
+- **physical activity** and some dietary habits.
 
-El model que s'explica es tria pel PR-AUC de validació creuada entre els models individuals. Ha estat el Random Forest, així que el gràfic mostra la importància per permutació: quant cau el PR-AUC del test si es barregen els valors d'una variable. Aquest mètode no indica la direcció de l'associació. El detall és a `reports/feature_importance.csv`. Si el model triat és LightGBM i `shap` està instal·lat, el pipeline fa servir valors SHAP i calcula la direcció com el signe de la correlació de Spearman entre el valor de la variable i el seu SHAP.
-
----
-
-## 4. Limitacions
-
-- **Associació, no causalitat.** És una enquesta transversal. Que dormir poc o raspallar-se menys les dents s'associï amb més risc no vol dir que en sigui la causa. Moltes d'aquestes variables segurament reflecteixen el nivell socioeconòmic o l'organització familiar.
-- **Mateix informant.** El progenitor que respon l'SDQ respon també la salut percebuda, els hàbits i l'ús de serveis. Una part del senyal pot ser la percepció o l'estil de resposta d'aquest adult, no l'estat del menor.
-- **Fuga residual via serveis sanitaris.** S'han tret les variables de salut mental explícites, però les visites a l'especialista o al logopeda poden captar menors que ja estan en estudi per dificultats de desenvolupament o de conducta. Això infla el rendiment respecte d'un cribratge real en població sense contacte previ amb el sistema. Una variant sense variables d'ús de serveis seria una comprovació útil.
-- **L'objectiu és un cribratge, no un diagnòstic.** TDS ≥ 14 indica risc segons un instrument de cribratge; no equival a un trastorn diagnosticat.
-- **Pesos mostrals.** El factor `FACTORMENOR` s'usa per a la prevalença, però no per entrenar ni per avaluar. Les mètriques descriuen la mostra, no la població espanyola.
-- **Mida.** 2.731 menors i 327 positius en total. Les diferències entre models es mouen dins del soroll estadístic.
-- **Validesa externa.** Una sola onada (2023) i una sola partició train/test. No hi ha validació temporal ni externa.
+The model to explain is chosen by cross-validated PR-AUC among the individual models. The Random Forest was selected, so the chart shows permutation importance: how much the test-set PR-AUC drops when a feature's values are shuffled. This method does not show the direction of the association. Full details are in `reports/feature_importance.csv`. When the selected model is LightGBM and `shap` is installed, the pipeline uses SHAP values instead and computes the direction as the sign of the Spearman correlation between each feature's value and its SHAP value.
 
 ---
 
-## 5. Com reproduir-ho
+## 4. Limitations
+
+- **Association, not causation.** This is a cross-sectional survey. That short sleep or less frequent toothbrushing is associated with higher risk does not mean it causes it. Many of these variables probably reflect socioeconomic status or family organisation.
+- **Shared informant.** The parent who answers the SDQ also reports the child's perceived health, habits and healthcare use. Part of the signal may be that adult's perception or response style rather than the child's actual condition.
+- **Residual leakage through healthcare use.** Explicit mental-health variables are removed, but specialist and speech-therapist visits may capture children who are already being assessed for developmental or behavioural difficulties. This inflates performance relative to real screening of children with no prior contact with the health system. A variant without healthcare-use variables would be a useful check.
+- **The target is a screening score, not a diagnosis.** TDS ≥ 14 indicates risk on a screening instrument; it is not equivalent to a diagnosed disorder.
+- **Survey weights.** `FACTORMENOR` is used for prevalence but not for training or evaluation. The metrics describe the sample, not the Spanish child population.
+- **Sample size.** 2,731 children and 327 positives in total. Differences between models are within statistical noise.
+- **External validity.** A single survey wave (2023) and a single train/test split. There is no temporal or external validation.
+
+---
+
+## 5. How to reproduce
 
 ```bash
-pip install -r requirements.txt
-# Desa les microdades i els dissenys de registre a data/
-python tune.py            # opcional: Optuna amb CV al train, genera reports/best_params.json
-python run_experiments.py # CV, test, informes i gràfics a reports/
+python -m venv venv
+venv\Scripts\activate            # Windows (on Linux/macOS: source venv/bin/activate)
+python -m pip install -r requirements.txt
+# Place the microdata and record designs in data/
+python tune.py                   # optional: Optuna with train-only CV, writes reports/best_params.json
+python run_experiments.py        # CV, test evaluation, reports and charts in reports/
 ```
 
-El quadern [`notebooks/mental_health_minors.ipynb`](notebooks/mental_health_minors.ipynb) executa els mateixos passos amb les mateixes funcions.
+The notebook [`notebooks/mental_health_minors.ipynb`](notebooks/mental_health_minors.ipynb) runs the same steps with the same functions.
 
-## 6. Estructura
+## 6. Project structure
 
 ```text
-├── data/                     # Microdades INE (no versionades)
+├── data/                     # INE microdata (not versioned)
 ├── src/
-│   ├── codebook.py           # Lectura dels dissenys de registre (codis de no-resposta, descripcions)
-│   ├── data_loader.py        # Càrrega, objectiu SDQ, neteja, exclusió de fugues, variables derivades
-│   ├── models.py             # Pipelines i models (preprocessament ajustat al train)
-│   ├── evaluate.py           # CV amb prediccions OOF, llindars, avaluació al test, bootstrap
-│   └── labels.py             # Etiquetes en anglès verificades contra el disseny de registre
+│   ├── codebook.py           # Reads the record designs (non-response codes, descriptions)
+│   ├── data_loader.py        # Loading, SDQ target, cleaning, leakage removal, engineered features
+│   ├── models.py             # Pipelines and models (preprocessing fitted on train only)
+│   ├── evaluate.py           # CV with out-of-fold predictions, thresholds, test evaluation, bootstrap
+│   └── labels.py             # English feature labels verified against the record design
 ├── notebooks/mental_health_minors.ipynb
-├── reports/                  # results.md, metrics_summary.json, gràfics, best_params.json
-├── tune.py                   # Optimització d'hiperparàmetres (només train)
-├── run_experiments.py        # Pipeline complet
+├── reports/                  # results.md, metrics_summary.json, charts, best_params.json
+├── tune.py                   # Hyperparameter search (train only)
+├── run_experiments.py        # Full pipeline
 └── requirements.txt
 ```
