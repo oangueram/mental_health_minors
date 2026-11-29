@@ -1,0 +1,45 @@
+{
+  "random_forest": {
+    "n_estimators": 800,
+    "max_depth": 18,
+    "min_samples_leaf": 2,
+    "max_features": 0.05627447463584047
+  },
+  "_meta": {
+    "random_forest": {
+      "cv_pr_auc": 0.4367050307090853,
+      "n_trials": 100
+    },
+    "lightgbm": {
+      "cv_pr_auc": 0.41322697977450407,
+      "n_trials": 100
+    },
+    "xgboost": {
+      "cv_pr_auc": 0.4338269384793258,
+      "n_trials": 100
+    }
+  },
+  "lightgbm": {
+    "n_estimators": 266,
+    "learning_rate": 0.03673668549233015,
+    "num_leaves": 46,
+    "max_depth": 7,
+    "min_child_samples": 85,
+    "subsample": 0.7839289568056412,
+    "colsample_bytree": 0.36564416716467363,
+    "reg_alpha": 0.1203578042488241,
+    "reg_lambda": 0.005553028044717674,
+    "cat_smooth": 2.821344758537331,
+    "subsample_freq": 1
+  },
+  "xgboost": {
+    "n_estimators": 319,
+    "learning_rate": 0.008203920462299794,
+    "max_depth": 7,
+    "min_child_weight": 5.212907248979518,
+    "subsample": 0.7633888594389843,
+    "colsample_bytree": 0.3502873545254693,
+    "reg_alpha": 0.0018425882532014891,
+    "reg_lambda": 1.5525635228916728
+  }
+}

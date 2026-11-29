@@ -1,144 +1,144 @@
 feature,importance,rho,label,direction
-B1m,0.041914145492607226,,"Perceived health, last 12 months (1 = very good ... 5 = very bad)",n/a
-F2m,0.03825035836287275,,Time since last specialist visit (1 = <4 weeks ... 4 = never),n/a
-F8_3m,0.020183940013850578,,"Speech therapist visit, last 12 months (yes)",n/a
-M1m,0.010615505353202891,,Toothbrushing frequency (1 = never ... 5 = 3+ times/day),n/a
-F15_5m,0.01005574110243942,,Teeth: all healthy (yes),n/a
-L9_10m,0.008515041227415445,,Dairy frequency (1 = daily ... 6 = never),n/a
-SLEEP_DEFICIT,0.006914932411206593,,Sleep deficit vs. age recommendation (hours),n/a
-I1m,0.006738346485507732,,Unmet medical care due to waiting lists (yes),n/a
-CCAA,0.006372651374323024,,Region (autonomous community),n/a
-K2m,0.006150717613760256,,Physical activity in free time (1 = none ... 4 = training several times/week),n/a
-H1m,0.005995228672370309,,"Took any medication, last 2 weeks (yes)",n/a
-K1m,0.004100269912013085,,Usual hours of sleep per day,n/a
-J3m,0.0033608954790867534,,Perceived weight for height (1 = much higher ... 4 = lower than normal),n/a
-L9_9m,0.0030761750650913854,,Cold meats frequency (1 = daily ... 6 = never),n/a
-L9_6m,0.0029837453875750817,,"Bread, cereals frequency (1 = daily ... 6 = never)",n/a
-A3m,0.002464792475180466,,"Father born abroad (1 = Spain, 2 = abroad)",n/a
-SEXOm,0.0024565717243926004,,"Child sex (1 = male, 2 = female)",n/a
-RATIO_SCREEN_SLEEP,0.002308746938969891,,Screen hours / sleep hours,n/a
-RP_3,0.0021712475220444062,,Relationship of household member 3 to the child,n/a
-L9_14m,0.0019304163791598605,,Salty snacks frequency (1 = daily ... 6 = never),n/a
-C22_1,0.00191198585320147,,Housing problem: noise (0 = none ... 2 = a lot),n/a
-L9_3m,0.0017922632004122058,,Eggs frequency (1 = daily ... 6 = never),n/a
-L8_3m,0.0016828777551497864,,"Breakfast: bread, toast (yes)",n/a
-RP_2,0.0015865049882507892,,Relationship of household member 2 to the child,n/a
-L9_2m,0.0015551637033836886,,Meat frequency (1 = daily ... 6 = never),n/a
-C22_3,0.0015306461451604608,,Housing problem: poor tap-water quality (0 = none ... 2 = a lot),n/a
-SCREEN_H_WEEKDAY,0.0014559996043143314,,Screen hours per weekday,n/a
-A2m,0.0014093827830957335,,"Mother born abroad (1 = Spain, 2 = abroad)",n/a
-RP_1,0.0014064767992226362,,Relationship of household member 1 to the child,n/a
-A12,0.001358255760671795,,Household type,n/a
-F7m,0.0012543013493670403,,"Blood/lab tests, last 12 months (yes)",n/a
-D23_2,0.0012492435072371216,,Household income: unemployment benefit (yes),n/a
-L8_7m,0.0012150092883117442,,"Breakfast: eggs, cheese, ham (yes)",n/a
-G1m,0.0011024002511626357,,"Hospital admission, last 12 months (yes)",n/a
-A4_2m,0.001075005835647924,,Foreign nationality (yes),n/a
-SCREEN_H_WEEKEND,0.0009774119862442504,,Screen hours per weekend day,n/a
-L9_4m,0.0009518515656501108,,Fish frequency (1 = daily ... 6 = never),n/a
-G5m,0.0009173663267458526,,"Emergency department use, last 12 months (yes)",n/a
-F12_1m,0.0008886316333936023,,Last dental visit: check-up (yes),n/a
-F13m,0.0008584239032484314,,Funding of last dentist visit (public / private),n/a
-N1m,0.0007300858980187119,,Exposure to indoor smoke (1 = daily ... 4 = never),n/a
-C22_6,0.000709543311671268,,Housing problem: other air pollution (0 = none ... 2 = a lot),n/a
-D23_5,0.000705741891624323,,Household income: child / family benefits (yes),n/a
-L9_11m,0.0006393476251615293,,Sweets / pastries frequency (1 = daily ... 6 = never),n/a
-C22_7,0.0006002318165333531,,Housing problem: lack of green areas (0 = none ... 2 = a lot),n/a
-L8_1m,0.0005708540094557901,,"Breakfast: coffee, tea, cocoa (yes)",n/a
-F9_1m,0.0005586303348909721,,"X-ray, last 12 months (yes)",n/a
-G10_1m,0.0005397958777418943,,Insurance: public health system (yes),n/a
-L9_15m,0.0004853181574445725,,Natural juice frequency (1 = daily ... 6 = never),n/a
-D23_6,0.00037547368559741334,,Household income: housing benefits (yes),n/a
-F15_2m,0.00035207361424912097,,Teeth: has had extractions (yes),n/a
-L8_2m,0.000342613251720908,,"Breakfast: milk, yoghurt (yes)",n/a
-G10_5m,0.00033477505713245257,,Insurance: employer private policy (yes),n/a
-F1m,0.0003316865928570084,,Time since last GP/paediatrician visit (1 = <4 weeks ... 4 = never),n/a
-L8_6m,0.00029916721273871296,,Breakfast: fruit or vegetable juice (yes),n/a
-A1m,0.000178487474461117,,"Child born abroad (1 = Spain, 2 = abroad)",n/a
-L10m,0.00016322646995714784,,Follows a special diet (yes),n/a
-G10_2m,0.00014092948666538928,,"Insurance: civil-servant mutual, public provider (yes)",n/a
-C22_5,9.669059132286217e-05,,Housing problem: industrial air pollution (0 = none ... 2 = a lot),n/a
-L8_8m,8.809677775662162e-05,,Breakfast: other food (yes),n/a
-F9_3m,6.228105021061913e-05,,"Ultrasound, last 12 months (yes)",n/a
-A4_1m,5.972277545962801e-05,,Spanish nationality (yes),n/a
-IMC,5.177425163403193e-05,,BMI category (1 = underweight ... 4 = obese),n/a
-D23_9,2.4097448348822657e-05,,Household has no income source (yes),n/a
-F10_4m,3.3680074863567945e-06,,"Other alternative-medicine visit, last 12 months (yes)",n/a
-B2_5am,2.1518730889263926e-06,,Ever had epilepsy (yes),n/a
+B1m,0.03306195219751466,,"Perceived health, last 12 months (1 = very good ... 5 = very bad)",n/a
+F2m,0.029566982916675734,,Time since last specialist visit (1 = <4 weeks ... 4 = never),n/a
+F8_3m,0.01909440565098993,,"Speech therapist visit, last 12 months (yes)",n/a
+F15_5m,0.011176763393775515,,Teeth: all healthy (yes),n/a
+SLEEP_DEFICIT,0.010397505711870541,,Sleep deficit vs. age recommendation (hours),n/a
+K2m,0.007209624899006115,,Physical activity in free time (1 = none ... 4 = training several times/week),n/a
+I1m,0.0065597984800241675,,Unmet medical care due to waiting lists (yes),n/a
+L9_10m,0.006510433735486168,,Dairy frequency (1 = daily ... 6 = never),n/a
+M1m,0.006298034182135798,,Toothbrushing frequency (1 = never ... 5 = 3+ times/day),n/a
+L9_3m,0.005578748269437675,,Eggs frequency (1 = daily ... 6 = never),n/a
+J3m,0.00487727123986934,,Perceived weight for height (1 = much higher ... 4 = lower than normal),n/a
+SEXOm,0.003021324262763525,,"Child sex (1 = male, 2 = female)",n/a
+RP_2,0.002780799233294123,,Relationship of household member 2 to the child,n/a
+L9_2m,0.0027008536577402655,,Meat frequency (1 = daily ... 6 = never),n/a
+C22_1,0.0026351724904421004,,Housing problem: noise (0 = none ... 2 = a lot),n/a
+C22_7,0.0023198387567728573,,Housing problem: lack of green areas (0 = none ... 2 = a lot),n/a
+K1m,0.0021229772112670215,,Usual hours of sleep per day,n/a
+H1m,0.002083914345199603,,"Took any medication, last 2 weeks (yes)",n/a
+A3m,0.00196404821417423,,"Father born abroad (1 = Spain, 2 = abroad)",n/a
+F13m,0.0017194647056978762,,Funding of last dentist visit (public / private),n/a
+L9_5m,0.001657457670304094,,"Pasta, rice, potatoes frequency (1 = daily ... 6 = never)",n/a
+CLASE_PR,0.0016007929820338524,,Social class of reference person (1 = highest ... 6 = lowest),n/a
+L9_9m,0.001440906796914007,,Cold meats frequency (1 = daily ... 6 = never),n/a
+M2_1m,0.0014186315698172052,,Brushes teeth in the morning (yes),n/a
+L8_1m,0.0013861322102290048,,"Breakfast: coffee, tea, cocoa (yes)",n/a
+C22_2,0.0013040357313860856,,Housing problem: bad smells (0 = none ... 2 = a lot),n/a
+F1m,0.0012614917316961626,,Time since last GP/paediatrician visit (1 = <4 weeks ... 4 = never),n/a
+RATIO_SCREEN_SLEEP,0.0011704185682560042,,Screen hours / sleep hours,n/a
+SCREEN_H_WEEKEND,0.001138994937570037,,Screen hours per weekend day,n/a
+G10_4m,0.0011281522298139917,,Insurance: individual private policy (yes),n/a
+L9_6m,0.0011083849498388144,,"Bread, cereals frequency (1 = daily ... 6 = never)",n/a
+CCAA,0.0010493880964126568,,Region (autonomous community),n/a
+C22_6,0.001024257156499675,,Housing problem: other air pollution (0 = none ... 2 = a lot),n/a
+D23_4,0.0009593267450261151,,Household income: disability pension (yes),n/a
+A2m,0.0009510730911717974,,"Mother born abroad (1 = Spain, 2 = abroad)",n/a
+C22_3,0.0009235440557282398,,Housing problem: poor tap-water quality (0 = none ... 2 = a lot),n/a
+F15_2m,0.0008305802186039906,,Teeth: has had extractions (yes),n/a
+A4_2m,0.0007973398300545137,,Foreign nationality (yes),n/a
+G1m,0.0007552124575916586,,"Hospital admission, last 12 months (yes)",n/a
+F8_1m,0.0006397713888725703,,"Nurse or midwife visit, last 12 months (yes)",n/a
+N1m,0.0005940580161124115,,Exposure to indoor smoke (1 = daily ... 4 = never),n/a
+G5m,0.0005578187901074422,,"Emergency department use, last 12 months (yes)",n/a
+RP_1,0.0005173094010856277,,Relationship of household member 1 to the child,n/a
+RP_4,0.0004944299525078688,,Relationship of household member 4 to the child,n/a
+F12_1m,0.0004844697221223909,,Last dental visit: check-up (yes),n/a
+L8_3m,0.00046849617713601023,,"Breakfast: bread, toast (yes)",n/a
+F15_3m,0.00044604980193527763,,Teeth: has fillings or sealants (yes),n/a
+SCREEN_H_WEEKDAY,0.0004180774382067931,,Screen hours per weekday,n/a
+G10_1m,0.0004081657076244,,Insurance: public health system (yes),n/a
+G10_5m,0.0003711400318570951,,Insurance: employer private policy (yes),n/a
+F9_3m,0.00036821040709827946,,"Ultrasound, last 12 months (yes)",n/a
+F15_4m,0.00036400859761007154,,Teeth: bleeding gums (yes),n/a
+F9_1m,0.00035368009773107946,,"X-ray, last 12 months (yes)",n/a
+L9_11m,0.0003505217854466947,,Sweets / pastries frequency (1 = daily ... 6 = never),n/a
+D23_9,0.0003439089765559261,,Household has no income source (yes),n/a
+L9_1m,0.00032290643041725796,,Fresh fruit frequency (1 = daily ... 6 = never),n/a
+G10_2m,0.00025804909921553764,,"Insurance: civil-servant mutual, public provider (yes)",n/a
+L9_7m,0.00025763271530184764,,Vegetables frequency (1 = daily ... 6 = never),n/a
+C22_5,0.0001865309530205528,,Housing problem: industrial air pollution (0 = none ... 2 = a lot),n/a
+L10m,0.0001766508382695736,,Follows a special diet (yes),n/a
+F10_1m,0.00011664169510370304,,"Homeopath visit, last 12 months (yes)",n/a
+L8_6m,9.729582562935657e-05,,Breakfast: fruit or vegetable juice (yes),n/a
+D23_6,9.359375547774163e-05,,Household income: housing benefits (yes),n/a
+B2_5am,5.417816351386828e-05,,Ever had epilepsy (yes),n/a
+I3_3m,4.597708985881188e-05,,Could not afford prescribed medication (yes),n/a
+G10_3m,3.0271533291978403e-05,,"Insurance: civil-servant mutual, private provider (yes)",n/a
+I3_1m,2.3950901921751534e-05,,Unmet medical care due to cost (yes),n/a
+C22_9,2.1041831490845043e-05,,Housing problem: crime / vandalism (0 = none ... 2 = a lot),n/a
+I2m,1.2088278891247973e-05,,Unmet medical care due to transport problems (yes),n/a
+C1_1m,2.7634064762166455e-06,,"Traffic accident, last 12 months (yes)",n/a
 Informante_1,0.0,,Informant is a household member (yes),n/a
-G10_7m,0.0,,Insurance: other (yes),n/a
-C1_1m,0.0,,"Traffic accident, last 12 months (yes)",n/a
-F10_1m,0.0,,"Homeopath visit, last 12 months (yes)",n/a
 G10_6m,0.0,,Insurance: none (yes),n/a
+G10_7m,0.0,,Insurance: other (yes),n/a
 F10_2m,0.0,,"Acupuncturist visit, last 12 months (yes)",n/a
-C1_2m,0.0,,"Accident at home, last 12 months (yes)",n/a
-B2_4am,0.0,,Ever had a malignant tumour (yes),n/a
 F10_3m,0.0,,"Naturopath visit, last 12 months (yes)",n/a
-B2_3am,0.0,,Ever had diabetes (yes),n/a
-I2m,-1.8252918303318655e-06,,Unmet medical care due to transport problems (yes),n/a
-B2_8am,-1.577079971951667e-05,,Ever had permanent injury from an accident (yes),n/a
-F9_4m,-2.5529904581114704e-05,,"MRI, last 12 months (yes)",n/a
-F9_2m,-3.4963636440618615e-05,,"CT scan, last 12 months (yes)",n/a
-C22_4,-5.529031651383687e-05,,Housing problem: dirty streets (0 = none ... 2 = a lot),n/a
-C1_3m,-8.659537484545232e-05,,"Leisure-time accident, last 12 months (yes)",n/a
-C22_9,-9.901210140601246e-05,,Housing problem: crime / vandalism (0 = none ... 2 = a lot),n/a
-F15_3m,-0.00011439746068116763,,Teeth: has fillings or sealants (yes),n/a
-G4m,-0.00011681900223006747,,"Day-hospital admission, last 12 months (yes)",n/a
-C22_2,-0.00017473645279691697,,Housing problem: bad smells (0 = none ... 2 = a lot),n/a
-B2_2am,-0.00023124518500256818,,Ever had asthma (yes),n/a
-G10_3m,-0.0002339157384389612,,"Insurance: civil-servant mutual, private provider (yes)",n/a
-CLASE_PR,-0.0002726321929452824,,Social class of reference person (1 = highest ... 6 = lowest),n/a
-F12_9m,-0.00027364394761401347,,Last dental visit: other (yes),n/a
-F15_4m,-0.00029422890888404496,,Teeth: bleeding gums (yes),n/a
-I3_3m,-0.00030511358250654986,,Could not afford prescribed medication (yes),n/a
-F12_4m,-0.0003186011121113552,,Last dental visit: extraction (yes),n/a
-I3_2m,-0.0003357418815565755,,Unmet dental care due to cost (yes),n/a
-C1_4m,-0.00035199120087211767,,"Accident at school / nursery, last 12 months (yes)",n/a
-ESTRATO,-0.000358887443945996,,Municipality size stratum (0 = >500k inhabitants ... 6 = <10k),n/a
-A10,-0.0003684835536400616,,Household reference person: education level (higher = more education),n/a
-F8_1m,-0.0004373684729520572,,"Nurse or midwife visit, last 12 months (yes)",n/a
-L9_7m,-0.00046149684266932054,,Vegetables frequency (1 = daily ... 6 = never),n/a
-D23_7,-0.0005017441234897418,,Household income: education benefits (yes),n/a
-F1bm,-0.0005285617986925701,,"Number of GP/paediatrician visits, last 4 weeks",n/a
-SEXO,-0.0005454343828381308,,"Household reference person: sex (1 = male, 2 = female)",n/a
-K3m,-0.0005846853012271391,,"Screen time on weekdays (1 = none, 2 = <1 h, 3 = 1 h or more)",n/a
-F12_5m,-0.00061160368947763,,Last dental visit: crowns / bridges (yes),n/a
-F12_7m,-0.0006504317833858936,,Last dental visit: orthodontics (yes),n/a
-L7m,-0.0007339789765893779,,Where the child usually has breakfast,n/a
-D23_4,-0.0007439645245308601,,Household income: disability pension (yes),n/a
-G10_4m,-0.0007526724507451732,,Insurance: individual private policy (yes),n/a
-F12_3m,-0.0007892886305800123,,Last dental visit: fillings / root canal (yes),n/a
-D23_8,-0.0008442060698316573,,Household income: other regular benefit (yes),n/a
-SCREEN_H_AVG,-0.0008705816141959561,,Average daily screen hours,n/a
-D23_3,-0.0009706239981974202,,Household income: retirement / widow pension (yes),n/a
-B2_1am,-0.0010124365210847114,,Ever had chronic allergy (yes),n/a
-L9_1m,-0.0010250690434328053,,Fresh fruit frequency (1 = daily ... 6 = never),n/a
-I3_1m,-0.0010766897496246458,,Unmet medical care due to cost (yes),n/a
-L9_8m,-0.0011852668098947083,,Legumes frequency (1 = daily ... 6 = never),n/a
-F12_2m,-0.0013112378809367136,,Last dental visit: cleaning (yes),n/a
-F11m,-0.001410248950106463,,Time since last dentist visit (1 = <3 months ... 4 = never),n/a
-C22_8,-0.0014794109302167513,,Housing problem: nuisance animals (0 = none ... 2 = a lot),n/a
-F12_8m,-0.0015581888315549576,,Last dental visit: fluoride (yes),n/a
-L9_5m,-0.0015775185438171413,,"Pasta, rice, potatoes frequency (1 = daily ... 6 = never)",n/a
-F12_6m,-0.0016262150255304864,,Last dental visit: gum treatment (yes),n/a
-L8_5m,-0.001799778460978757,,Breakfast: fruit (yes),n/a
-L8_4m,-0.001895845808608812,,"Breakfast: biscuits, cereals, pastries (yes)",n/a
-NMENORES,-0.0019179447500732888,,Number of minors in household,n/a
-M2_1m,-0.0021139362604229105,,Brushes teeth in the morning (yes),n/a
-RP_4,-0.0021258986581511514,,Relationship of household member 4 to the child,n/a
-EDADm,-0.002278546048954297,,Child age (years),n/a
-K4m,-0.002315867747968295,,"Screen time at weekends (1 = none, 2 = <1 h, 3 = 1 h or more)",n/a
-M2_3m,-0.002856130126227055,,Brushes teeth at night (yes),n/a
-F15_1m,-0.0037932414174357914,,Teeth: has cavities (yes),n/a
-A11,-0.004377181498116681,,Household reference person: employment status,n/a
-MINORS_PER_ADULT,-0.004877864566632639,,Minors per adult in household,n/a
-EDAD,-0.005239229882511373,,Household reference person: age,n/a
-M2_2m,-0.005399990744430097,,Brushes teeth after meals (yes),n/a
-J2m,-0.00646876271245799,,Height (cm),n/a
-D23_1,-0.006746640508699067,,Household income from work (yes),n/a
-INGRESOS,-0.007951482240278682,,"Net monthly household income (1 = <1,100 EUR ... 5 = >=3,800 EUR)",n/a
-NADULTOS,-0.008584297089745788,,Number of adults in household,n/a
-L9_12m,-0.008676029987863454,,Sugary soft drinks frequency (1 = daily ... 6 = never),n/a
-L9_13m,-0.010176359695251418,,Fast food frequency (1 = daily ... 6 = never),n/a
-J1m,-0.011072040808269044,,Weight (kg),n/a
-DIET_UNHEALTHY_INDEX,-0.012828800400244224,,Unhealthy / healthy food frequency ratio,n/a
+C1_2m,-1.0599471214400857e-06,,"Accident at home, last 12 months (yes)",n/a
+RP_3,-3.2682545112933114e-06,,Relationship of household member 3 to the child,n/a
+B2_4am,-8.398591670549794e-06,,Ever had a malignant tumour (yes),n/a
+F12_3m,-2.299255727551408e-05,,Last dental visit: fillings / root canal (yes),n/a
+F9_2m,-3.5599763276358834e-05,,"CT scan, last 12 months (yes)",n/a
+F9_4m,-5.4321124291562e-05,,"MRI, last 12 months (yes)",n/a
+B2_3am,-7.004480526528467e-05,,Ever had diabetes (yes),n/a
+F12_2m,-7.650925425956855e-05,,Last dental visit: cleaning (yes),n/a
+F12_9m,-9.497339280960249e-05,,Last dental visit: other (yes),n/a
+F12_7m,-0.00019644180781009936,,Last dental visit: orthodontics (yes),n/a
+G4m,-0.00020079748433416144,,"Day-hospital admission, last 12 months (yes)",n/a
+C22_4,-0.00020867994108758058,,Housing problem: dirty streets (0 = none ... 2 = a lot),n/a
+I3_2m,-0.00021784192360488341,,Unmet dental care due to cost (yes),n/a
+B2_8am,-0.00021836024929119957,,Ever had permanent injury from an accident (yes),n/a
+F12_5m,-0.00023411194267515257,,Last dental visit: crowns / bridges (yes),n/a
+F10_4m,-0.0002504323988962276,,"Other alternative-medicine visit, last 12 months (yes)",n/a
+L8_8m,-0.00025932944928821756,,Breakfast: other food (yes),n/a
+ESTRATO,-0.00026288801318144484,,Municipality size stratum (0 = >500k inhabitants ... 6 = <10k),n/a
+L7m,-0.0003213330613910409,,Where the child usually has breakfast,n/a
+A4_1m,-0.00036444553171229856,,Spanish nationality (yes),n/a
+K3m,-0.0003734878996095259,,"Screen time on weekdays (1 = none, 2 = <1 h, 3 = 1 h or more)",n/a
+C22_8,-0.00038330162252451784,,Housing problem: nuisance animals (0 = none ... 2 = a lot),n/a
+F12_6m,-0.000386525109193242,,Last dental visit: gum treatment (yes),n/a
+C1_3m,-0.00039646334429331576,,"Leisure-time accident, last 12 months (yes)",n/a
+F12_4m,-0.00042787015474081425,,Last dental visit: extraction (yes),n/a
+L8_7m,-0.0004363478794893849,,"Breakfast: eggs, cheese, ham (yes)",n/a
+D23_2,-0.0004388652524672604,,Household income: unemployment benefit (yes),n/a
+F11m,-0.0004651041796048305,,Time since last dentist visit (1 = <3 months ... 4 = never),n/a
+M2_3m,-0.0005273004200121556,,Brushes teeth at night (yes),n/a
+B2_2am,-0.0005415623814337411,,Ever had asthma (yes),n/a
+C1_4m,-0.0005489589789133443,,"Accident at school / nursery, last 12 months (yes)",n/a
+D23_8,-0.0006535791581603389,,Household income: other regular benefit (yes),n/a
+L8_2m,-0.0007112309094522596,,"Breakfast: milk, yoghurt (yes)",n/a
+A10,-0.0007162888101597431,,Household reference person: education level (higher = more education),n/a
+A1m,-0.0007299624336040839,,"Child born abroad (1 = Spain, 2 = abroad)",n/a
+SEXO,-0.0007628188209831355,,"Household reference person: sex (1 = male, 2 = female)",n/a
+D23_7,-0.0007822434789456461,,Household income: education benefits (yes),n/a
+F12_8m,-0.0008924943873654418,,Last dental visit: fluoride (yes),n/a
+B2_1am,-0.0009069386975464943,,Ever had chronic allergy (yes),n/a
+D23_5,-0.0009640372260890484,,Household income: child / family benefits (yes),n/a
+L9_4m,-0.0010357282398372302,,Fish frequency (1 = daily ... 6 = never),n/a
+D23_3,-0.0010775001862995432,,Household income: retirement / widow pension (yes),n/a
+A12,-0.001242145917850382,,Household type,n/a
+L9_8m,-0.001338194203937762,,Legumes frequency (1 = daily ... 6 = never),n/a
+IMC,-0.0013525837523409496,,BMI category (1 = underweight ... 4 = obese),n/a
+L8_5m,-0.0015206605591131378,,Breakfast: fruit (yes),n/a
+EDADm,-0.0015775667729494042,,Child age (years),n/a
+F7m,-0.0017305549732052256,,"Blood/lab tests, last 12 months (yes)",n/a
+NMENORES,-0.0019154036813958497,,Number of minors in household,n/a
+L9_15m,-0.0020053527724321505,,Natural juice frequency (1 = daily ... 6 = never),n/a
+F1bm,-0.002153511605098754,,"Number of GP/paediatrician visits, last 4 weeks",n/a
+SCREEN_H_AVG,-0.0023401302308747015,,Average daily screen hours,n/a
+M2_2m,-0.002999934006711477,,Brushes teeth after meals (yes),n/a
+J2m,-0.0032284005723324434,,Height (cm),n/a
+K4m,-0.003389132257061692,,"Screen time at weekends (1 = none, 2 = <1 h, 3 = 1 h or more)",n/a
+L8_4m,-0.0034880195555717862,,"Breakfast: biscuits, cereals, pastries (yes)",n/a
+L9_14m,-0.0035294393511848153,,Salty snacks frequency (1 = daily ... 6 = never),n/a
+F15_1m,-0.0038877348103645514,,Teeth: has cavities (yes),n/a
+EDAD,-0.004331568401678013,,Household reference person: age,n/a
+NADULTOS,-0.004723772054021325,,Number of adults in household,n/a
+INGRESOS,-0.004914480962059875,,"Net monthly household income (1 = <1,100 EUR ... 5 = >=3,800 EUR)",n/a
+MINORS_PER_ADULT,-0.005396639030305486,,Minors per adult in household,n/a
+A11,-0.005537370477526521,,Household reference person: employment status,n/a
+L9_12m,-0.0062581865758655235,,Sugary soft drinks frequency (1 = daily ... 6 = never),n/a
+D23_1,-0.007126564543483963,,Household income from work (yes),n/a
+L9_13m,-0.011425561548498516,,Fast food frequency (1 = daily ... 6 = never),n/a
+J1m,-0.013191923531956275,,Weight (kg),n/a
+DIET_UNHEALTHY_INDEX,-0.017440522020710673,,Unhealthy / healthy food frequency ratio,n/a
